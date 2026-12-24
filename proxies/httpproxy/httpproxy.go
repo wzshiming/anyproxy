@@ -2,8 +2,11 @@ package httpproxy
 
 import (
 	"context"
+	"net"
 
 	"github.com/wzshiming/anyproxy"
+	"github.com/wzshiming/anyproxy/internal/perconn"
+	"github.com/wzshiming/cmux"
 	"github.com/wzshiming/cmux/pattern"
 	"github.com/wzshiming/httpproxy"
 )
@@ -34,5 +37,12 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		s.ProxyDial = conf.Dialer.DialContext
 	}
 	s.BytesPool = conf.BytesPool
-	return &s.Server, patterns, nil
+	if conf.ConnContext == nil {
+		return &s.Server, patterns, nil
+	}
+	return cmux.HandlerFunc(func(conn net.Conn) {
+		server := perconn.Clone(&s.Server)
+		server.Context = perconn.Context(ctx, conn, conf)
+		server.ServeConn(conn)
+	}), patterns, nil
 }

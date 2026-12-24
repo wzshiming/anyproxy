@@ -2,8 +2,10 @@ package socks4
 
 import (
 	"context"
+	"net"
 
 	"github.com/wzshiming/anyproxy"
+	"github.com/wzshiming/anyproxy/internal/perconn"
 	"github.com/wzshiming/cmux/pattern"
 	"github.com/wzshiming/socks4"
 )
@@ -31,5 +33,12 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		s.ProxyDial = conf.Dialer.DialContext
 	}
 	s.BytesPool = conf.BytesPool
-	return s, patterns, nil
+	if conf.ConnContext == nil {
+		return s, patterns, nil
+	}
+	return perconn.New(s, func(conn net.Conn) {
+		server := perconn.Clone(&s.Server)
+		server.Context = perconn.Context(ctx, conn, conf)
+		server.ServeConn(conn)
+	}), patterns, nil
 }
