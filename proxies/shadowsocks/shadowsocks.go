@@ -3,10 +3,8 @@ package shadowsocks
 import (
 	"context"
 	"fmt"
-	"net"
 
 	"github.com/wzshiming/anyproxy"
-	"github.com/wzshiming/anyproxy/internal/perconn"
 	"github.com/wzshiming/shadowsocks"
 )
 
@@ -19,17 +17,11 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		return nil, nil, err
 	}
 	s.Context = ctx
+	s.ConnContext = conf.ConnContext
 	s.Logger = conf.Logger
 	if conf.Dialer != nil {
 		s.ProxyDial = conf.Dialer.DialContext
 	}
 	s.BytesPool = conf.BytesPool
-	if conf.ConnContext == nil {
-		return s, nil, nil
-	}
-	return perconn.New(s, func(conn net.Conn) {
-		server := perconn.Clone(&s.Server)
-		server.Context = perconn.Context(ctx, conn, conf)
-		server.ServeConn(conn)
-	}), nil, nil
+	return s, nil, nil
 }

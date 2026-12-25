@@ -1,4 +1,4 @@
-package perconn_test
+package anyproxy_test
 
 import (
 	"bufio"
@@ -12,7 +12,6 @@ import (
 
 	"github.com/wzshiming/anyproxy"
 	_ "github.com/wzshiming/anyproxy/init"
-	"github.com/wzshiming/anyproxy/internal/perconn"
 	"github.com/wzshiming/shadowsocks"
 	"golang.org/x/crypto/ssh"
 )
@@ -194,16 +193,6 @@ func TestListenPacketConfig(t *testing.T) {
 	refuse = errors.New("refused by test")
 	if _, code, _ := associate(); code == 0 {
 		t.Error("ASSOCIATE succeeded without a socket to the targets")
-	}
-}
-
-func TestCloneCopiesExportedFieldsOnly(t *testing.T) {
-	type template struct {
-		Name  string
-		state int
-	}
-	if got := *perconn.Clone(&template{"a", 1}); got != (template{Name: "a"}) {
-		t.Errorf("Clone() = %+v, want the exported fields alone", got)
 	}
 }
 
