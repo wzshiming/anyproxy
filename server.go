@@ -29,6 +29,14 @@ type Config struct {
 	ListenConfig ListenConfig
 	Logger       Logger
 	BytesPool    BytesPool
+
+	// ListenPacketConfig optionally opens the socket to the targets of each SOCKS5 UDP association. Without it one
+	// socket of this machine is both that and the relay the client sends to.
+	ListenPacketConfig ListenPacketConfig
+
+	// ConnContext optionally modifies the context a new connection is served with, which the dials and listens made
+	// for that connection get; nil leaves it as it is. The provided ctx is that of the proxy.
+	ConnContext func(ctx context.Context, conn net.Conn) context.Context
 }
 
 type SchemeFunc func(ctx context.Context, scheme string, address string, conf *Config) (ServeConn, []string, error)

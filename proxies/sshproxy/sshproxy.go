@@ -38,6 +38,7 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		s.ServerConfig.NoClientAuth = false
 	}
 	s.Context = ctx
+	s.ConnContext = conf.ConnContext
 	s.Logger = conf.Logger
 	if conf.Dialer != nil {
 		s.ProxyDial = conf.Dialer.DialContext

@@ -18,6 +18,7 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		return nil, nil, err
 	}
 	s.Context = ctx
+	s.ConnContext = conf.ConnContext
 	if conf.Users != nil {
 		auth := map[string]string{}
 		for _, user := range conf.Users {

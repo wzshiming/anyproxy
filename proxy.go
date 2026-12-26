@@ -19,6 +19,10 @@ type ListenConfig interface {
 	Listen(ctx context.Context, network, address string) (net.Listener, error)
 }
 
+type ListenPacketConfig interface {
+	ListenPacket(ctx context.Context, network, address string) (net.PacketConn, error)
+}
+
 type AnyProxy struct {
 	proxies map[string]*Host
 	conf    *Config

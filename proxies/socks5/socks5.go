@@ -27,6 +27,7 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		})
 	}
 	s.Context = ctx
+	s.ConnContext = conf.ConnContext
 	s.Logger = conf.Logger
 	if conf.Dialer != nil {
 		s.ProxyDial = conf.Dialer.DialContext
@@ -35,5 +36,8 @@ func NewServeConn(ctx context.Context, scheme string, address string, conf *anyp
 		s.ProxyListen = conf.ListenConfig.Listen
 	}
 	s.BytesPool = conf.BytesPool
+	if conf.ListenPacketConfig != nil {
+		s.ProxyOutgoingListenPacket = conf.ListenPacketConfig.ListenPacket
+	}
 	return s, patterns, nil
 }
