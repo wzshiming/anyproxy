@@ -35,7 +35,7 @@ type Config struct {
 	ListenPacketConfig ListenPacketConfig
 
 	// ConnContext optionally modifies the context a new connection is served with, which the dials and listens made
-	// for that connection get. The provided ctx is that of the proxy.
+	// for that connection get; nil leaves it as it is. The provided ctx is that of the proxy.
 	ConnContext func(ctx context.Context, conn net.Conn) context.Context
 }
 
